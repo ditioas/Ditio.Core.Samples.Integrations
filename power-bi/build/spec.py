@@ -55,7 +55,7 @@ MASS_UNITS = {"Ton": "tonn", "CubicMeter": "m³"}
 ITEM_TRANS_TYPES = {"Consumption": "Forbruk", "Sale": "Salg", "Purchase": "Innkjøp", "Adjustment": "Justering"}
 
 # Fravær.absenceGroup, from the absence type's category (absenceCategory). Only rows where the API
-# returns no category (null: the type could not be resolved) fall back to the old name-based rule.
+# returns no category (null, or an API version without the field) fall back to the old name-based rule.
 ABSENCE_GROUP_M = """let
             Category = [absenceCategory],
             // Fallback for rows without a category: read the group from the absence type name.

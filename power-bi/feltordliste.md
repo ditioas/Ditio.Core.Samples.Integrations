@@ -38,7 +38,7 @@ Generert av `build/build_pbit.py` – ikke rediger for hånd.
 | Sykefraværstimer | Fravær | Fravær i timer med fraværsgruppe Sykefravær (egen- og sykemelding). Sykt barn er ikke med. |
 | Timer sykt barn | Fravær | Fravær i timer med fraværsgruppe Sykt barn. |
 | Andel sykefravær av fravær | Fravær | Sykefraværstimer delt på alt fravær. |
-| Sykefravær % | Fravær | Omtrentlig sykefravær: sykefraværstimer delt på normaltid pluss alt fravær fra lønnsgrunnlaget. Uten lønnsgrunnlag brukes persontimer pluss fraværstimer. Påvirkes ikke av prosjektvalg. Avhenger av at fraværstypene heter noe med «syk». |
+| Sykefravær % | Fravær | Omtrentlig sykefravær: sykefraværstimer delt på normaltid pluss alt fravær fra lønnsgrunnlaget. Uten lønnsgrunnlag brukes persontimer pluss fraværstimer. Påvirkes ikke av prosjektvalg. Bygger på fraværstypenes kategori i Ditio (se Fraværsgruppe). |
 | Sykefravær % siste 12 mnd | Fravær | Sykefravær % for de 12 månedene fram til siste dag i utvalget, eller siste dag med data hvis den er tidligere. Jevner ut sesong og små team. |
 | Lønnsdager | Lønn og overtid | Antall ansatt-dager i lønnsgrunnlaget. |
 | Timer arbeidet (lønn) | Lønn og overtid | Arbeidede timer i lønnsgrunnlaget, med overtid og timebank, uten fravær. |

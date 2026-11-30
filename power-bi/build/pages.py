@@ -346,7 +346,7 @@ def payroll_page():
 
 def absence_page():
     page = "absence"
-    visuals = _header(page, "Fravær", "Sykefravær % er omtrentlig, avhenger av fraværstypenes navn (se Feltordliste, "
+    visuals = _header(page, "Fravær", "Sykefravær % er omtrentlig, bygger på fraværstypenes kategori (se Feltordliste, "
                                        "Fraværsgruppe) og påvirkes ikke av prosjektvalg.")
     visuals += _cards(page, 100, 80, [
         ("Fraværsdager", "Fraværsdager"),

@@ -97,7 +97,7 @@ Each row on `v1/absence-registrations`, and each entry in `absenceGroups[]` on `
 time off in lieu apart instead of matching on the absence type's name, which each company chooses itself.
 
 - An unknown category is reported as `Other`.
-- It is `null` when the absence type cannot be resolved, and on deleted (tombstone) rows in an incremental sync.
+- It is `null` on deleted (tombstone) rows in an incremental sync.
 - `Timebank` is time off in lieu (*avspasering*).
 
 ```json

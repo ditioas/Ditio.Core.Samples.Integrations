@@ -132,7 +132,7 @@ See Swagger for parameters — the same filters apply.
 
 ## `absenceCategory`
 
-Each `absenceGroups[]` entry on `v1/payroll-lines-extended`, and each `absenceRegistrationTrans[]` row on `api/payroll-export`, carries `absenceCategory`: the absence type's category, one of `Sick`, `Vacation`, `Leave`, `Timebank`, `BankHoliday`, `SickChild` or `Other`. An unknown category is reported as `Other`; the value is `null` when the absence type cannot be resolved. Read it instead of matching on the absence type's name. See also [`../data-extraction/README.md`](../data-extraction/README.md#absence-category).
+Each `absenceGroups[]` entry on `v1/payroll-lines-extended`, and each `absenceRegistrationTrans[]` row on `api/payroll-export`, carries `absenceCategory`: the absence type's category, one of `Sick`, `Vacation`, `Leave`, `Timebank`, `BankHoliday`, `SickChild` or `Other`. An unknown category is reported as `Other`; on an `absenceGroups[]` entry the value is `null` when the absence type no longer exists. Read it instead of matching on the absence type's name. See also [`../data-extraction/README.md`](../data-extraction/README.md#absence-category).
 
 ## `overtimeLines`
 
