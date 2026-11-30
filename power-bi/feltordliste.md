@@ -242,6 +242,7 @@ Generert av `build/build_pbit.py` – ikke rediger for hånd.
 | Timer | `qty` |  |  |
 | Fraværskode | `absenceTypeCode` |  |  |
 | Fraværstype | `absenceTypeName` |  |  |
+| Fraværskategori | `absenceCategory` |  |  |
 | Ansattnummer | `employeeNumber` | Ansattnummer |  |
 | Godkjent | `approved` |  |  |
 | Godkjent av | `approvedByName` | Godkjent av |  |
@@ -252,7 +253,7 @@ Generert av `build/build_pbit.py` – ikke rediger for hånd.
 | Låst dato | `lockedDateTime` | Låst dato |  |
 | PDF | `pdfUrl` |  |  |
 | Sist endret | `modifiedDateTime` |  |  |
-| Fraværsgruppe | `absenceGroup` |  | Beregnet fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet også inneholder «barn»; pleie av og omsorg for pårørende, «pleie»/«pårørende», gir Annet fravær), «ferie» gir Ferie, «avspas» gir Avspasering, ellers Annet fravær. Gi fraværstypene navn som følger dette, eller endre regelen i spørringen. |
+| Fraværsgruppe | `absenceGroup` |  | Beregnet fra fraværskategorien: Sick gir Sykefravær, SickChild gir Sykt barn, Vacation gir Ferie, Timebank gir Avspasering, alle andre kategorier (permisjon, helligdag, annet) gir Annet fravær. Rader uten kategori (null) leses fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet også inneholder «barn»; «pleie»/«pårørende» gir Annet fravær), «ferie» gir Ferie, «avspas» gir Avspasering, ellers Annet fravær. |
 
 ## Lønn per dag
 

@@ -54,11 +54,19 @@ CHECKLIST_STATUSES = {
 MASS_UNITS = {"Ton": "tonn", "CubicMeter": "m³"}
 ITEM_TRANS_TYPES = {"Consumption": "Forbruk", "Sale": "Salg", "Purchase": "Innkjøp", "Adjustment": "Justering"}
 
-# Fravær.absenceGroup, from the absence type name (the API has no category field).
+# Fravær.absenceGroup, from the absence type's category (absenceCategory). Only rows where the API
+# returns no category (null: the type could not be resolved) fall back to the old name-based rule.
 ABSENCE_GROUP_M = """let
+            Category = [absenceCategory],
+            // Fallback for rows without a category: read the group from the absence type name.
             Name = if [absenceTypeName] = null then "" else Text.Lower([absenceTypeName])
         in
-            if Text.Contains(Name, "barn") and (Text.Contains(Name, "syk") or Text.Contains(Name, "egenmeld")) then "Sykt barn"
+            if Category = "Sick" then "Sykefravær"
+            else if Category = "SickChild" then "Sykt barn"
+            else if Category = "Vacation" then "Ferie"
+            else if Category = "Timebank" then "Avspasering"
+            else if Category <> null then "Annet fravær"
+            else if Text.Contains(Name, "barn") and (Text.Contains(Name, "syk") or Text.Contains(Name, "egenmeld")) then "Sykt barn"
             else if Text.Contains(Name, "pleie") or Text.Contains(Name, "pårørende") then "Annet fravær"
             else if Text.Contains(Name, "syk") or Text.Contains(Name, "egenmeld") then "Sykefravær"
             else if Text.Contains(Name, "ferie") then "Ferie"
@@ -287,6 +295,7 @@ TABLES = [
             ("absenceTypeId", "text", "Fraværstype-id"),
             ("absenceTypeCode", "text", "Fraværskode"),
             ("absenceTypeName", "text", "Fraværstype"),
+            ("absenceCategory", "text", "Fraværskategori"),
             ("employeeNumber", "text", "hdr:EmployeeNumber"),
             ("userId", "text", "Bruker-id"),
             ("projectId", "text", "Prosjekt-id"),
@@ -301,12 +310,15 @@ TABLES = [
             ("modifiedDateTime", "datetime", "Sist endret"),
             ("isDeleted", "bool", "Slettet"),
         ],
-        # The API doesn't return the absence type's category (sick, vacation, ...), only its name,
-        # so the group is read from the name. Sick leave % depends on it.
+        # The API returns the absence type's category (Sick, Vacation, ...) as absenceCategory, so the
+        # group is mapped from it. Sick leave % depends on it. The name-based rule is only a fallback
+        # for rows where the category is null.
         "derived": [("absenceGroup", "Fraværsgruppe", ABSENCE_GROUP_M,
-                     "Beregnet fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet "
-                     "også inneholder «barn»; pleie av og omsorg for pårørende, «pleie»/«pårørende», gir Annet fravær), "
-                     "«ferie» gir Ferie, «avspas» gir Avspasering, ellers Annet fravær. Gi fraværstypene navn som følger dette, eller endre regelen i spørringen.")],
+                     "Beregnet fra fraværskategorien: Sick gir Sykefravær, SickChild gir Sykt barn, Vacation gir Ferie, "
+                     "Timebank gir Avspasering, alle andre kategorier (permisjon, helligdag, annet) gir Annet fravær. "
+                     "Rader uten kategori (null) leses fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær "
+                     "(Sykt barn hvis navnet også inneholder «barn»; «pleie»/«pårørende» gir Annet fravær), «ferie» gir Ferie, "
+                     "«avspas» gir Avspasering, ellers Annet fravær.")],
     },
     {
         "name": "Lønn per dag",

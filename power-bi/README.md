@@ -4,7 +4,7 @@
 
 A Power BI template that loads Ditio data through the **Data Extraction API** (`v1/*` on the Reporting API) — the same paginated, documented endpoints described in [`data-extraction`](../data-extraction/README.md). The report is in Norwegian.
 
-**File:** [`Ditio-PowerBI-mal.pbit`](Ditio-PowerBI-mal.pbit) (v2.3.0)
+**File:** [`Ditio-PowerBI-mal.pbit`](Ditio-PowerBI-mal.pbit) (v2.4.0)
 
 ## What it loads
 
@@ -29,7 +29,7 @@ The model also has:
 - **`Målinger`**: ready-made measures in display folders: hours (person, machine, vehicle, approved, payroll-approved, locked, unapproved by age, median approval lag), machines (machine-days, last registration), absence (sick leave %, also rolling 12 months), payroll and overtime (ordinary hours, overtime 50 % / 100 %, overtime share, time bank, payroll status), HSE and quality (incidents per 100,000 person hours, checklists with deviations), mass transport (tonnes and m³ kept apart), items, economy (cost, sales, contribution margin and how complete prices are) and data status.
 - **`Datakilder`**, **`Feltordliste`** and **`Datagrunnlag`**: the tables behind the Start and Feltordliste pages.
 
-The registration tables are related to `Prosjekter`, `Arbeidsordrer` and `Ressurser` where they carry those ids (`Fravær` only to `Prosjekter`; `Lønn per dag` to none of them, it is per employee and day); `Timeføringer`, `Fravær` and `Lønn per dag` also to `Brukere` (on the identity user id). `Fravær` gets a derived `Fraværsgruppe` column (Sykefravær, Sykt barn, Ferie, Avspasering, Annet fravær) read from the absence type name, because the API doesn't return the absence type's category; sick leave % depends on it. Status, base type, unit and similar fields are shown in Norwegian (e.g. *Åpen / Pågår / Lukket*). Ids and other keys are hidden. Deleted records are filtered out.
+The registration tables are related to `Prosjekter`, `Arbeidsordrer` and `Ressurser` where they carry those ids (`Fravær` only to `Prosjekter`; `Lønn per dag` to none of them, it is per employee and day); `Timeføringer`, `Fravær` and `Lønn per dag` also to `Brukere` (on the identity user id). `Fravær` gets a derived `Fraværsgruppe` column (Sykefravær, Sykt barn, Ferie, Avspasering, Annet fravær) mapped from the `absenceCategory` the API returns for each absence type (Sick, SickChild, Vacation, Timebank; every other category is Annet fravær); sick leave % depends on it. Only rows without a category (null) are grouped by the absence type name, as before. Status, base type, unit and similar fields are shown in Norwegian (e.g. *Åpen / Pågår / Lukket*). Ids and other keys are hidden. Deleted records are filtered out.
 
 ### Field names
 

@@ -26,7 +26,7 @@ TOKEN=$(curl -s -X POST $IDENTITY/connect/token \
 | Project transactions (time) | `GET $REPORTING_URL/v1/time-registrations` |
 | Crew-list passages (including open check-ins) | `GET $REPORTING_URL/v1/crew-list-registrations` |
 | Machine registrations | `GET $REPORTING_URL/v1/machine-registrations` |
-| Absences | `GET $REPORTING_URL/v1/absence-registrations` |
+| Absences | `GET $REPORTING_URL/v1/absence-registrations` — each row carries `absenceCategory` (see [Absence category](#absence-category)) |
 | Payroll lines | `GET $REPORTING_URL/v1/payroll-lines` (and [`/v1/payroll-lines-extended`](#payroll-lines-and-payroll-lines-extended), which adds `overtimeLines`) |
 | Item lines (materials, km, machine hours) | `GET $REPORTING_URL/v1/item-registrations` — see [Item Data](https://docs.ditio.app/guides/item-data/). The Power BI template uses the text export `/v1/item-registrations/web-query` instead. |
 | Images | `GET $REPORTING_URL/v1/images` |
@@ -89,6 +89,20 @@ overtime types.
 Entries are ordered by `lineType`, then `sorting`, then `name`. Existing fields are unchanged — see
 [`../payroll-export/README.md`](../payroll-export/README.md#overtimelines) for the full field
 description and an example payload.
+
+## Absence category
+
+Each row on `v1/absence-registrations`, and each entry in `absenceGroups[]` on `v1/payroll-lines-extended`, carries
+`absenceCategory`: the absence type's category, one of `Sick`, `Vacation`, `Leave`, `Timebank`, `BankHoliday`, `SickChild` or `Other`. Use it to tell sick leave, vacation and
+time off in lieu apart instead of matching on the absence type's name, which each company chooses itself.
+
+- An unknown category is reported as `Other`.
+- It is `null` when the absence type cannot be resolved, and on deleted (tombstone) rows in an incremental sync.
+- `Timebank` is time off in lieu (*avspasering*).
+
+```json
+{ "absenceTypeCode": "S1", "absenceTypeName": "Egenmelding", "absenceCategory": "Sick", "qty": 7.5 }
+```
 
 ## Generated PDFs (`pdfUrl`)
 
