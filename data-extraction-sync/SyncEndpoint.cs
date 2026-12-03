@@ -26,7 +26,7 @@ internal sealed record SyncEndpoint(string Path, string Table, string[] ViewColu
         new("v1/absence-registrations", "absence_registrations",
         [
             "date", "startTime", "userId", "employeeNumber", "projectId",
-            "absenceTypeId", "absenceTypeCode", "absenceTypeName", "qty",
+            "absenceTypeId", "absenceTypeCode", "absenceTypeName", "absenceCategory", "qty",
             "approved", "payrollApproved", "locked", "modifiedDateTime",
         ]),
         new("v1/machine-registrations", "machine_registrations",

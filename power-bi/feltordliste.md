@@ -38,7 +38,7 @@ Generert av `build/build_pbit.py` – ikke rediger for hånd.
 | Sykefraværstimer | Fravær | Fravær i timer med fraværsgruppe Sykefravær (egen- og sykemelding). Sykt barn er ikke med. |
 | Timer sykt barn | Fravær | Fravær i timer med fraværsgruppe Sykt barn. |
 | Andel sykefravær av fravær | Fravær | Sykefraværstimer delt på alt fravær. |
-| Sykefravær % | Fravær | Omtrentlig sykefravær: sykefraværstimer delt på normaltid pluss alt fravær fra lønnsgrunnlaget. Uten lønnsgrunnlag brukes persontimer pluss fraværstimer. Påvirkes ikke av prosjektvalg. Avhenger av at fraværstypene heter noe med «syk». |
+| Sykefravær % | Fravær | Omtrentlig sykefravær: sykefraværstimer delt på normaltid pluss alt fravær fra lønnsgrunnlaget. Uten lønnsgrunnlag brukes persontimer pluss fraværstimer. Påvirkes ikke av prosjektvalg. Bygger på fraværstypenes kategori i Ditio (se Fraværsgruppe). |
 | Sykefravær % siste 12 mnd | Fravær | Sykefravær % for de 12 månedene fram til siste dag i utvalget, eller siste dag med data hvis den er tidligere. Jevner ut sesong og små team. |
 | Lønnsdager | Lønn og overtid | Antall ansatt-dager i lønnsgrunnlaget. |
 | Timer arbeidet (lønn) | Lønn og overtid | Arbeidede timer i lønnsgrunnlaget, med overtid og timebank, uten fravær. |
@@ -252,7 +252,8 @@ Generert av `build/build_pbit.py` – ikke rediger for hånd.
 | Låst dato | `lockedDateTime` | Låst dato |  |
 | PDF | `pdfUrl` |  |  |
 | Sist endret | `modifiedDateTime` |  |  |
-| Fraværsgruppe | `absenceGroup` |  | Beregnet fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet også inneholder «barn»; pleie av og omsorg for pårørende, «pleie»/«pårørende», gir Annet fravær), «ferie» gir Ferie, «avspas» gir Avspasering, ellers Annet fravær. Gi fraværstypene navn som følger dette, eller endre regelen i spørringen. |
+| Fraværskategori | `absenceCategoryName` |  | Norsk visning av API-feltet absenceCategory. |
+| Fraværsgruppe | `absenceGroup` |  | Beregnet fra fraværstypens kategori i Ditio (Fraværskategori): Syk gir Sykefravær, Sykt barn gir Sykt barn, Ferie gir Ferie, Avspasering gir Avspasering, alle andre kategorier (Permisjon, Helligdag, Annet) gir Annet fravær. Fra versjon 2.4.0 avgjør kategorien, ikke navnet: står en fraværstype i feil kategori, retter du kategorien på fraværstypen i Ditio. Bare rader uten kategori leses fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet også inneholder «barn»; «pleie»/«pårørende» gir Annet fravær), «ferie» gir Ferie, «avspas» gir Avspasering, ellers Annet fravær. |
 
 ## Lønn per dag
 

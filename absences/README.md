@@ -60,6 +60,8 @@ Surrounding whitespace is trimmed. Nothing else is changed — including **case*
 
 Sending both `absenceTypeCode` and `absenceTypeId` is fine; the id wins.
 
+To tell sick leave, vacation and time off in lieu apart when you read absences back through the Data Extraction API, use `absenceCategory` (one of `Sick`, `Vacation`, `Leave`, `Timebank`, `BankHoliday`, `SickChild` or `Other`) on each `v1/absence-registrations` row instead of matching on the type's name. See [`../data-extraction`](../data-extraction/README.md#absence-category).
+
 ## Projects
 
 Send one `projectNumber` — whatever number you use. Which of Ditio's fields it corresponds to (project number, external project number, external dimension) is a Ditio-side setup detail you have no way of knowing, so we match against all of them at once. If it identifies more than one project the request is refused rather than resolved, and the error says which projects and which of those numbers were involved.

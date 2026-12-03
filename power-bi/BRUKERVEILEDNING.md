@@ -2,7 +2,7 @@
 
 Med Power BI-malen fra Ditio henter du data fra Ditio rett inn i Power BI. Du lager dine egne rapporter uten å skrive spørringer selv. Malen er på norsk, og feltene heter det samme som i Ditios Excel-eksport.
 
-**Last ned:** [`Ditio-PowerBI-mal.pbit`](Ditio-PowerBI-mal.pbit) (versjon 2.3.0)
+**Last ned:** [`Ditio-PowerBI-mal.pbit`](Ditio-PowerBI-mal.pbit) (versjon 2.4.0)
 
 ## Dette får du
 
@@ -109,7 +109,8 @@ Vil du beholde flere måneder eller hente flere dager på nytt, endrer du det i 
 - **Brukere** har én rad per person. Har en person profil i flere firma, for eksempel prosjektfirma eller datterselskap, vises profilen i arbeidsgiverfirmaet. Kolonnen «Antall profiler» viser hvor mange profiler personen har.
 - **Varsler per 100 000 persontimer** viser hvor mye som rapporteres. Det er ikke H1/H2, fordi Ditio ikke registrerer fraværsskader.
 - **Kost og pris** (*Kostbeløp*, *Salgsbeløp*, *Dekningsbidrag*) er bare så komplette som prisene som er lagt inn i Ditio. *Andel timer med kost* viser hvor stor del av timene som har kostpris. Er den lav, er økonomitallene ufullstendige.
-- **Sykefravær %** er omtrentlig: sykefraværstimer delt på normaltid pluss alt fravær fra lønnsgrunnlaget. Ditio sender ikke hvilken kategori en fraværstype har, så kolonnen «Fraværsgruppe» leses fra navnet: navn med «syk» eller «egenmeld» blir Sykefravær (med «barn» blir det Sykt barn, og navn med «pleie» eller «pårørende» blir Annet fravær), «ferie» blir Ferie, «avspas» blir Avspasering, alt annet blir Annet fravær. Heter fraværstypene noe annet hos dere, endrer du regelen i spørringen «Fravær».
+- **Sykefravær %** er omtrentlig: sykefraværstimer delt på normaltid pluss alt fravær fra lønnsgrunnlaget. Kolonnen «Fraværsgruppe» leses fra kategorien fraværstypen har i Ditio (kolonnen «Fraværskategori»): Syk blir Sykefravær, Sykt barn blir Sykt barn, Ferie blir Ferie og Avspasering blir Avspasering. Alle andre kategorier (Permisjon, Helligdag, Annet) blir Annet fravær. Bare rader der Ditio ikke oppgir kategori, leses fra navnet: navn med «syk» eller «egenmeld» blir Sykefravær (med «barn» blir det Sykt barn, og navn med «pleie» eller «pårørende» blir Annet fravær), «ferie» blir Ferie, «avspas» blir Avspasering, alt annet blir Annet fravær.
+- **Nytt i versjon 2.4.0:** «Fraværsgruppe» følger fraværstypens kategori, ikke navnet. Før leste malen gruppen fra navnet. Står en fraværstype i en annen kategori enn navnet tilsier, endrer Sykefravær % seg når dere tar i bruk den nye malen. Eksempel: en sykt barn-type som står i kategorien Syk, telles nå som Sykefravær og ikke som Sykt barn. En sykefraværstype i kategorien Annet flyttes fra Sykefravær til Annet fravær. Retter du kategorien på fraværstypen i Ditio, blir tallene riktige ved neste oppdatering. Det hjelper ikke å endre navnet.
 - **Overtid** er overtid 50 % og 100 %. Andre overtidstyper er ikke med i lønnsgrunnlagets sammendrag. *Timer til timebank* er innskudd; uttak vises som fravær av typen avspasering.
 - **Lønn per dag** har bare dager med timer eller fravær, ikke helger uten registreringer. Lønnsgrunnlaget gjelder hele dagen og har ikke prosjekt, så prosjektvalget påvirker ikke lønnstall, overtidsandel, avspasering eller sykefravær %. De gjelder alltid hele firmaet.
 - **Tidspunkter** vises slik Ditio sender dem. «Sist oppdatert» vises i UTC.

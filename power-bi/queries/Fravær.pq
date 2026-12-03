@@ -1,7 +1,7 @@
 // Fravær, én rad per fraværsdag (v1/absence-registrations). Fritekst og sykemeldingsdetaljer er utelatt.
 let
     Records = DitioExtract("v1/absence-registrations", DitioDateWindow()),
-    Columns = {"id", "registrationId", "date", "startTime", "qty", "absenceTypeId", "absenceTypeCode", "absenceTypeName", "employeeNumber", "userId", "projectId", "approved", "approvedByName", "approvedDateTime", "payrollApproved", "payrollApprovedDateTime", "locked", "lockedDateTime", "pdfUrl", "modifiedDateTime", "isDeleted"},
+    Columns = {"id", "registrationId", "date", "startTime", "qty", "absenceTypeId", "absenceTypeCode", "absenceTypeName", "absenceCategory", "employeeNumber", "userId", "projectId", "approved", "approvedByName", "approvedDateTime", "payrollApproved", "payrollApprovedDateTime", "locked", "lockedDateTime", "pdfUrl", "modifiedDateTime", "isDeleted"},
     Raw =
         if List.IsEmpty(Records) then
             #table(Columns, {})
@@ -11,7 +11,7 @@ let
                 "Record",
                 Columns
             ),
-    Ordered = Table.ReorderColumns(Raw, {"id", "registrationId", "date", "startTime", "qty", "absenceTypeId", "absenceTypeCode", "absenceTypeName", "employeeNumber", "userId", "projectId", "approved", "approvedByName", "approvedDateTime", "payrollApproved", "payrollApprovedDateTime", "locked", "lockedDateTime", "pdfUrl", "modifiedDateTime", "isDeleted"}),
+    Ordered = Table.ReorderColumns(Raw, {"id", "registrationId", "date", "startTime", "qty", "absenceTypeId", "absenceTypeCode", "absenceTypeName", "absenceCategory", "employeeNumber", "userId", "projectId", "approved", "approvedByName", "approvedDateTime", "payrollApproved", "payrollApprovedDateTime", "locked", "lockedDateTime", "pdfUrl", "modifiedDateTime", "isDeleted"}),
     Dates = Table.TransformColumns(Ordered, {
         {"date", DitioDateTimeFromText, type datetime},
         {"startTime", DitioDateTimeFromText, type datetime},
@@ -27,6 +27,7 @@ let
         {"absenceTypeId", type text},
         {"absenceTypeCode", type text},
         {"absenceTypeName", type text},
+        {"absenceCategory", type text},
         {"employeeNumber", type text},
         {"userId", type text},
         {"projectId", type text},
@@ -38,11 +39,22 @@ let
         {"isDeleted", type logical}
     }, "en-US"),
     WithoutDeleted = Table.SelectRows(Typed, each [isDeleted] <> true),
-    Derived1 = Table.AddColumn(WithoutDeleted, "absenceGroup", each
+    Mapped1 = Table.AddColumn(WithoutDeleted, "absenceCategoryName", each
+        if [absenceCategory] = null then null
+        else Record.FieldOrDefault([Sick = "Syk", SickChild = "Sykt barn", Vacation = "Ferie", Leave = "Permisjon", Timebank = "Avspasering", BankHoliday = "Helligdag", Other = "Annet"], [absenceCategory], [absenceCategory]),
+        type text),
+    Derived1 = Table.AddColumn(Mapped1, "absenceGroup", each
         let
+            Category = [absenceCategory],
+            // Fallback for rows without a category: read the group from the absence type name.
             Name = if [absenceTypeName] = null then "" else Text.Lower([absenceTypeName])
         in
-            if Text.Contains(Name, "barn") and (Text.Contains(Name, "syk") or Text.Contains(Name, "egenmeld")) then "Sykt barn"
+            if Category = "Sick" then "Sykefravær"
+            else if Category = "SickChild" then "Sykt barn"
+            else if Category = "Vacation" then "Ferie"
+            else if Category = "Timebank" then "Avspasering"
+            else if Category <> null then "Annet fravær"
+            else if Text.Contains(Name, "barn") and (Text.Contains(Name, "syk") or Text.Contains(Name, "egenmeld")) then "Sykt barn"
             else if Text.Contains(Name, "pleie") or Text.Contains(Name, "pårørende") then "Annet fravær"
             else if Text.Contains(Name, "syk") or Text.Contains(Name, "egenmeld") then "Sykefravær"
             else if Text.Contains(Name, "ferie") then "Ferie"

@@ -26,7 +26,7 @@ TOKEN=$(curl -s -X POST $IDENTITY/connect/token \
 | Project transactions (time) | `GET $REPORTING_URL/v1/time-registrations` |
 | Crew-list passages (including open check-ins) | `GET $REPORTING_URL/v1/crew-list-registrations` |
 | Machine registrations | `GET $REPORTING_URL/v1/machine-registrations` |
-| Absences | `GET $REPORTING_URL/v1/absence-registrations` |
+| Absences | `GET $REPORTING_URL/v1/absence-registrations` — each row carries `absenceCategory` (see [Absence category](#absence-category)) |
 | Payroll lines | `GET $REPORTING_URL/v1/payroll-lines` (and [`/v1/payroll-lines-extended`](#payroll-lines-and-payroll-lines-extended), which adds `overtimeLines`) |
 | Item lines (materials, km, machine hours) | `GET $REPORTING_URL/v1/item-registrations` — see [Item Data](https://docs.ditio.app/guides/item-data/). The Power BI template uses the text export `/v1/item-registrations/web-query` instead. |
 | Images | `GET $REPORTING_URL/v1/images` |
@@ -89,6 +89,25 @@ overtime types.
 Entries are ordered by `lineType`, then `sorting`, then `name`. Existing fields are unchanged — see
 [`../payroll-export/README.md`](../payroll-export/README.md#overtimelines) for the full field
 description and an example payload.
+
+## Absence category
+
+Each row on `v1/absence-registrations`, and each entry in `absenceGroups[]` on `v1/payroll-lines-extended`, carries
+`absenceCategory`: the absence type's category, one of `Sick`, `Vacation`, `Leave`, `Timebank`, `BankHoliday`, `SickChild` or `Other`. Use it to tell sick leave, vacation and
+time off in lieu apart instead of matching on the absence type's name, which each company chooses itself.
+
+- An unknown category is reported as `Other`.
+- `Timebank` is time off in lieu (*avspasering*).
+
+`absenceCategory` is `null` only in these cases:
+
+- **`v1/absence-registrations`:** on deleted (tombstone) rows in an incremental sync (`isDeleted: true`). Every other row has a category.
+- **`absenceGroups[]` on `v1/payroll-lines-extended`:** when the entry's absence type no longer exists in Ditio.
+- **Rows you stored before the field existed:** an incremental sync only re-reads rows changed since your last run, so absence rows you synced before the API returned `absenceCategory` keep a null category until they change or you run one full sync. In the [`data-extraction-sync`](../data-extraction-sync/README.md) sample, set `ForceFullSync` to `true` for a single run.
+
+```json
+{ "absenceTypeCode": "S1", "absenceTypeName": "Egenmelding", "absenceCategory": "Sick", "qty": 7.5 }
+```
 
 ## Generated PDFs (`pdfUrl`)
 

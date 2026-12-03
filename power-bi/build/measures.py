@@ -132,8 +132,8 @@ def build_measures(tables, label_of):
          "    REMOVEFILTERS('Prosjekter')\n"
          ")", PERCENT,
          "Omtrentlig sykefravær: sykefraværstimer delt på normaltid pluss alt fravær fra lønnsgrunnlaget. Uten "
-         "lønnsgrunnlag brukes persontimer pluss fraværstimer. Påvirkes ikke av prosjektvalg. Avhenger av at "
-         "fraværstypene heter noe med «syk»."),
+         "lønnsgrunnlag brukes persontimer pluss fraværstimer. Påvirkes ikke av prosjektvalg. Bygger på "
+         "fraværstypenes kategori i Ditio (se Fraværsgruppe)."),
         # Ends at the last day with data, so it is not blank on an unfiltered card (the Dato table runs to the
         # end of next year) and the line stops at the last month with data.
         ("Sykefravær % siste 12 mnd", "Fravær",
