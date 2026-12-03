@@ -53,6 +53,11 @@ CHECKLIST_STATUSES = {
 }
 MASS_UNITS = {"Ton": "tonn", "CubicMeter": "m³"}
 ITEM_TRANS_TYPES = {"Consumption": "Forbruk", "Sale": "Salg", "Purchase": "Innkjøp", "Adjustment": "Justering"}
+# The category names Ditio shows on an absence type (Timebank spelled the usual way).
+ABSENCE_CATEGORIES = {
+    "Sick": "Syk", "SickChild": "Sykt barn", "Vacation": "Ferie", "Leave": "Permisjon",
+    "Timebank": "Avspasering", "BankHoliday": "Helligdag", "Other": "Annet",
+}
 
 # Fravær.absenceGroup, from the absence type's category (absenceCategory). Only rows where the API
 # returns no category (null, or an API version without the field) fall back to the old name-based rule.
@@ -295,7 +300,7 @@ TABLES = [
             ("absenceTypeId", "text", "Fraværstype-id"),
             ("absenceTypeCode", "text", "Fraværskode"),
             ("absenceTypeName", "text", "Fraværstype"),
-            ("absenceCategory", "text", "Fraværskategori"),
+            ("absenceCategory", "text", "Fraværskategori (API)"),
             ("employeeNumber", "text", "hdr:EmployeeNumber"),
             ("userId", "text", "Bruker-id"),
             ("projectId", "text", "Prosjekt-id"),
@@ -314,11 +319,15 @@ TABLES = [
         # group is mapped from it. Sick leave % depends on it. The name-based rule is only a fallback
         # for rows where the category is null.
         "derived": [("absenceGroup", "Fraværsgruppe", ABSENCE_GROUP_M,
-                     "Beregnet fra fraværskategorien: Sick gir Sykefravær, SickChild gir Sykt barn, Vacation gir Ferie, "
-                     "Timebank gir Avspasering, alle andre kategorier (permisjon, helligdag, annet) gir Annet fravær. "
-                     "Rader uten kategori (null) leses fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær "
-                     "(Sykt barn hvis navnet også inneholder «barn»; «pleie»/«pårørende» gir Annet fravær), «ferie» gir Ferie, "
-                     "«avspas» gir Avspasering, ellers Annet fravær.")],
+                     "Beregnet fra fraværstypens kategori i Ditio (Fraværskategori): Syk gir Sykefravær, Sykt barn gir "
+                     "Sykt barn, Ferie gir Ferie, Avspasering gir Avspasering, alle andre kategorier (Permisjon, Helligdag, "
+                     "Annet) gir Annet fravær. Fra versjon 2.4.0 avgjør kategorien, ikke navnet: står en fraværstype i feil "
+                     "kategori, retter du kategorien på fraværstypen i Ditio. Bare rader uten kategori leses fra "
+                     "fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet også inneholder "
+                     "«barn»; «pleie»/«pårørende» gir Annet fravær), «ferie» gir Ferie, «avspas» gir Avspasering, ellers "
+                     "Annet fravær.")],
+        "mapped": [("absenceCategoryName", "absenceCategory", ABSENCE_CATEGORIES, "Fraværskategori")],
+        "hidden": ["absenceCategory"],
     },
     {
         "name": "Lønn per dag",

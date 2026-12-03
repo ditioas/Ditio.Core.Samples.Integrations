@@ -242,7 +242,6 @@ Generert av `build/build_pbit.py` – ikke rediger for hånd.
 | Timer | `qty` |  |  |
 | Fraværskode | `absenceTypeCode` |  |  |
 | Fraværstype | `absenceTypeName` |  |  |
-| Fraværskategori | `absenceCategory` |  |  |
 | Ansattnummer | `employeeNumber` | Ansattnummer |  |
 | Godkjent | `approved` |  |  |
 | Godkjent av | `approvedByName` | Godkjent av |  |
@@ -253,7 +252,8 @@ Generert av `build/build_pbit.py` – ikke rediger for hånd.
 | Låst dato | `lockedDateTime` | Låst dato |  |
 | PDF | `pdfUrl` |  |  |
 | Sist endret | `modifiedDateTime` |  |  |
-| Fraværsgruppe | `absenceGroup` |  | Beregnet fra fraværskategorien: Sick gir Sykefravær, SickChild gir Sykt barn, Vacation gir Ferie, Timebank gir Avspasering, alle andre kategorier (permisjon, helligdag, annet) gir Annet fravær. Rader uten kategori (null) leses fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet også inneholder «barn»; «pleie»/«pårørende» gir Annet fravær), «ferie» gir Ferie, «avspas» gir Avspasering, ellers Annet fravær. |
+| Fraværskategori | `absenceCategoryName` |  | Norsk visning av API-feltet absenceCategory. |
+| Fraværsgruppe | `absenceGroup` |  | Beregnet fra fraværstypens kategori i Ditio (Fraværskategori): Syk gir Sykefravær, Sykt barn gir Sykt barn, Ferie gir Ferie, Avspasering gir Avspasering, alle andre kategorier (Permisjon, Helligdag, Annet) gir Annet fravær. Fra versjon 2.4.0 avgjør kategorien, ikke navnet: står en fraværstype i feil kategori, retter du kategorien på fraværstypen i Ditio. Bare rader uten kategori leses fra fraværstypens navn: «syk» eller «egenmeld» gir Sykefravær (Sykt barn hvis navnet også inneholder «barn»; «pleie»/«pårørende» gir Annet fravær), «ferie» gir Ferie, «avspas» gir Avspasering, ellers Annet fravær. |
 
 ## Lønn per dag
 

@@ -39,7 +39,11 @@ let
         {"isDeleted", type logical}
     }, "en-US"),
     WithoutDeleted = Table.SelectRows(Typed, each [isDeleted] <> true),
-    Derived1 = Table.AddColumn(WithoutDeleted, "absenceGroup", each
+    Mapped1 = Table.AddColumn(WithoutDeleted, "absenceCategoryName", each
+        if [absenceCategory] = null then null
+        else Record.FieldOrDefault([Sick = "Syk", SickChild = "Sykt barn", Vacation = "Ferie", Leave = "Permisjon", Timebank = "Avspasering", BankHoliday = "Helligdag", Other = "Annet"], [absenceCategory], [absenceCategory]),
+        type text),
+    Derived1 = Table.AddColumn(Mapped1, "absenceGroup", each
         let
             Category = [absenceCategory],
             // Fallback for rows without a category: read the group from the absence type name.

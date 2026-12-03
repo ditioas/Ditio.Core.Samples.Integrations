@@ -97,8 +97,13 @@ Each row on `v1/absence-registrations`, and each entry in `absenceGroups[]` on `
 time off in lieu apart instead of matching on the absence type's name, which each company chooses itself.
 
 - An unknown category is reported as `Other`.
-- It is `null` on deleted (tombstone) rows in an incremental sync.
 - `Timebank` is time off in lieu (*avspasering*).
+
+`absenceCategory` is `null` only in these cases:
+
+- **`v1/absence-registrations`:** on deleted (tombstone) rows in an incremental sync (`isDeleted: true`). Every other row has a category.
+- **`absenceGroups[]` on `v1/payroll-lines-extended`:** when the entry's absence type no longer exists in Ditio.
+- **Rows you stored before the field existed:** an incremental sync only re-reads rows changed since your last run, so absence rows you synced before the API returned `absenceCategory` keep a null category until they change or you run one full sync. In the [`data-extraction-sync`](../data-extraction-sync/README.md) sample, set `ForceFullSync` to `true` for a single run.
 
 ```json
 { "absenceTypeCode": "S1", "absenceTypeName": "Egenmelding", "absenceCategory": "Sick", "qty": 7.5 }
