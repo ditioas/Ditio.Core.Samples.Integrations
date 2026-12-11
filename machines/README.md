@@ -29,9 +29,11 @@ curl $BASE_URL/api/v4/integration/machines/{id}                            -H "A
 
 Machine updates require a relationship to the stored machine before applying request fields: the effective caller's company owns it, it is already shared with that company, or the caller has the applicable administration access through the stored owner's company hierarchy. Existing write permissions must also pass; sharing alone does not grant permission to edit the machine. Supplying a different `companyId`, or knowing the ID of a machine with no transactions, does not grant access.
 
-`PUT`, `PATCH` and ESG updates return the same generic HTTP 404 for an absent machine and for one you can't reach. Array updates check each item separately; earlier items can already have succeeded if a later item fails. Supported ownership transfers remain available after the stored target passes the check.
+`companyId` is create-only: `PUT`, `PATCH {id}` and `PUT update/array` never change a machine's owner, and a `companyId` that names a different company than the stored owner is rejected. Moving a machine to another company is not available through these endpoints.
 
-On a machine another company shares with you, prices in the request are ignored (the stored prices stay, the response returns `null`), and a `companyId` other than the owner's returns 404: sharing never moves a machine to your company.
+`PUT`, `PATCH` and ESG updates return the same generic HTTP 404 for an absent machine and for one you can't reach. Array updates check each item separately; earlier items can already have succeeded if a later item fails.
+
+On a machine another company shares with you, prices in the request are ignored (the stored prices stay, the response returns `null`), and a `companyId` other than the owner's is rejected: sharing never moves a machine to your company.
 
 Equipment (`isEquipment: true`) can be updated only when it belongs to your company structure. `PUT` and array updates answer equipment outside it like an unknown equipment id (HTTP 400). `PATCH` answers 404, or 400 for equipment another company shares with you.
 
@@ -56,6 +58,7 @@ refreshes only one field cannot clear the rest.
 
 ```bash
 # Only the serial number changes. active, prices and registration number keep their stored values.
+# companyId must be the machine's current owner; it is never used to change the owner.
 curl -X PUT $BASE_URL/api/v4/integration/machines/update/array -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '[{ "id": "{id}", "companyId": "YOUR_COMPANY_ID", "machineNumber": "M-001", "serialNumber": "VCEC220EL00012345" }]'
 ```
