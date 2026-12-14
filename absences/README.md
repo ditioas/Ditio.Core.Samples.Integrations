@@ -124,7 +124,7 @@ A missing `fromDate` or `toDate`, a date that is not a plain `yyyy-MM-dd` date, 
 
 ## Days payroll has settled are frozen
 
-A day approved for payroll or locked has been paid on, so it must come back from your push with the same date and the same hours or the push is refused. **Everything else stays editable** — the comment, the project, hours on days payroll has not reached, extending the period.
+A day approved for payroll or locked has been paid on, so it must come back from your push with the same date and the same hours or the push is refused. **Everything else stays editable** — the comment, the project, hours on days payroll has not reached, extending the period — with one exception for a client that emulates a user, under [Approval](#approval).
 
 Cancelling is different: `DELETE` removes every day, so an absence with any settled day cannot be cancelled at all.
 
@@ -137,6 +137,8 @@ Handle the correction in payroll, or have the period reopened in Ditio and re-pu
 `approved: true` marks the absence approved at the moment it is **created**.
 
 On a later push the flag is ignored **in both directions**: it cannot approve an existing absence, and omitting it cannot revoke an approval granted in Ditio. Approval belongs to Ditio once the absence exists.
+
+**When the company forbids approving your own absence.** A company can set its payroll setup so that people may not approve their own hours or absences. If your API client emulates a user (see [Users](../users/README.md)) and the absence belongs to that user, a push that would approve their absence or change what was approved is refused with `400`: creating it with `approved: true`, adding days to an absence of theirs that is already approved (a day added by a push inherits the approval), or changing what was approved on it (an approved day left out or sent with other hours, another absence type or grade). A push that keeps the stored days of an approved absence, or that concerns someone else's absence, is not affected. A refused push stores neither the absence nor its days. To recover: for a new absence, push it without `approved`, and have a person other than its owner approve it in Ditio. A push to an absence that is already approved keeps that approval, so days it adds would be approved too, and changing its approved days, type or grade is refused: send extra days as a separate absence, or have a person other than the owner remove the approval in Ditio first, push, and approve again. The absence's project is not part of what was approved and stays editable. A `DELETE` of that person's approved absence is not refused by this setting: it approves nothing. Under the default setting nothing changes.
 
 ## What else can refuse a backdated push
 
