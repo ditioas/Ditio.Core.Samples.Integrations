@@ -270,7 +270,7 @@ Send one or more files as `multipart/form-data`. Query parameters (all optional)
 | `sectionId` | Instead of `section`: your own id of a page created in [Step 8](#step-8--mirror-your-folder-tree-with-your-own-ids). Sending both `section` and `sectionId` is rejected with `400`. |
 | `fileId` | Your own id for the document. Upload exactly one file with it (`400` otherwise). Uploading the same `fileId` again replaces the document, wherever on the project it was. |
 
-**Upload restrictions:** keep the complete multipart request, including its boundaries and fields, below
+**Upload restrictions:** keep the complete multipart request, including its boundaries and fields, at most
 100,000,000 bytes (100 MB). Larger requests return `413` before file validation. Send larger batches as separate requests.
 SVG files have a separate 5 MiB limit and must be well-formed without active script content.
 
