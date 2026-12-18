@@ -75,6 +75,7 @@ For a person with no employee number, replace `employeeNumber=1042` with `identi
 | `403` | The token may not use the integration API |
 | `400` | `certificateType` is blank, both or neither of `employeeNumber` and `identityId` is sent, no employee has that `employeeNumber`, no person in your company (or its structure) has that `identityId`, or the body has no `file` part |
 | `404` | The employee has no current certificate of that type (with that `certificateNumber`, when sent) — create it first. Also when the employee has no profile in the company your token belongs to, or the API client is read-only. Also when the `InheritUserFromRef` or `isAvatar` upload headers are sent. |
+| `413` | The request body, all files and the multipart framing together, is over 100,000,000 bytes (100 MB). Nothing is attached to the certificate; send fewer files per request |
 | `415` | The body is not `multipart/form-data` |
 
 **C#:** [`CertificatesExample.cs`](CertificatesExample.cs).
