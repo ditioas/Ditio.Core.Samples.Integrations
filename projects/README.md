@@ -2,6 +2,8 @@
 
 `api/v4/integration/projects` · scope `ditioapiv3`. Set `$BASE_URL` / `$TOKEN` first — see [`../authentication`](../authentication).
 
+> **Read-only access groups (403):** when the token resolves to a user (a user token, or a client using `UserToEmulate` / `x-session-userid`) whose access group marks the **projects** module read-only, write requests (POST/PUT/PATCH/DELETE) on this API are refused with **403 Forbidden**. Tokens that do not resolve to a company user (plain client-credential tokens) are not affected. Request and response shapes are unchanged.
+
 Writes require an established relationship to the stored project (resolved owner/shared company,
 assigned user, or existing parent-company management checked against SQL). Existing endpoint
 permissions and read-only restrictions still apply. Knowing an ID or submitting a different

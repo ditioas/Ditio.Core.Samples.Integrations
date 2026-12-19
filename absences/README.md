@@ -11,6 +11,8 @@ You send the identifiers you already hold — an employee number, a payroll code
 
 > **Auth:** every request needs a Bearer token with the `ditioapiv3` scope. Your API client must have **Administrator** access. A token with the wrong scope returns **401**, not 403 — the scope is validated as the token's audience.
 
+> **Read-only access groups (403):** when the token resolves to a user (a user token, or a client using `UserToEmulate` / `x-session-userid`) whose access group marks the **hours** module read-only, write requests (POST/PUT/PATCH/DELETE) on this API are refused with **403 Forbidden**. Tokens that do not resolve to a company user (plain client-credential tokens) are not affected. Request and response shapes are unchanged.
+
 ## Before you start
 
 Two ordering dependencies, not code problems:
