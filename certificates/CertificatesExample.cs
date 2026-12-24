@@ -1,9 +1,10 @@
 namespace Ditio.Samples.Examples;
 
 /// <summary>
-/// Create-or-update user certificates via api/v4/integration/certificates. Certificates are matched
-/// to an existing user by employeeNumber + certificateType. Then attach an image of the card to a certificate
-/// via api/v4/integration/certificates/attachments, addressed by the same employeeNumber + certificateType.
+/// List the certificate types you can send via api/v4/integration/certificates/types, then create or update
+/// user certificates via api/v4/integration/certificates. Certificates are matched to an existing user
+/// by employeeNumber + certificateType. Then attach an image of the card to a certificate via
+/// api/v4/integration/certificates/attachments, addressed by the same employeeNumber + certificateType.
 /// </summary>
 public static class CertificatesExample
 {
@@ -11,7 +12,14 @@ public static class CertificatesExample
     {
         var api = new DitioApiClient(cfg.BaseUrl, cfg.Scope, new DitioTokenProvider(cfg));
 
+        // The certificate types of your company and of the top company in its structure. Send a certificateType value
+        // from this list in the upsert and attachments calls below (matched ignoring case and spaces).
+        var types = await api.GetAsync("api/v4/integration/certificates/types");
+        foreach (var type in types ?? Enumerable.Empty<dynamic>())
+            Console.WriteLine($"  {type.certificateType}: mandatory={type.mandatory}, allowMultiple={type.allowMultiple}");
+
         // employeeNumber must already exist in Ditio (see the users / employees examples).
+        // "Byggekort" and "Kranførerbevis" are examples: use types from the list above.
         await api.PostAsync("api/v4/integration/certificates", new object[]
         {
             new
