@@ -6,8 +6,8 @@ Writes require an established relationship to the stored project (resolved owner
 assigned user, or existing parent-company management checked against SQL). Existing endpoint
 permissions and read-only restrictions still apply. Knowing an ID or submitting a different
 owner/sharing list does not grant access: unrelated updates return `404 Not Found` before write
-effects. Create/upsert destination companies must be the resolved company or managed descendants;
-existing upsert targets are checked separately. PATCH remains limited to the resolved company's
+effects. An upsert can update an existing project in a managed descendant company if the caller
+has access to that project. PATCH remains limited to the resolved company's
 projects. Keep the intended company context on requests; do not retry a denied update as a create.
 
 ## Create
@@ -18,7 +18,11 @@ curl -X POST $BASE_URL/api/v4/integration/projects \
   -d '{ "companyId": "YOUR_COMPANY_ID", "projectNumber": "P-1001", "name": "My project", "active": true }'
 ```
 
-`companyId`, `projectNumber` are required. The call is idempotent on `projectNumber` (returns the existing project if it already exists).
+Send `projectNumber`. Omit `companyId` to use the company the client acts for, or send that company's ID.
+Creating a project with a managed descendant's ID returns `400`. To create there, act for that company.
+This also applies to a PUT that finds no existing project.
+
+The sample uses `projectNumber` to look up an existing project. A match updates the supplied fields.
 
 ## External project number
 

@@ -7,7 +7,7 @@ public static class ProjectsExample
     {
         var api = new DitioApiClient(cfg.BaseUrl, cfg.Scope, new DitioTokenProvider(cfg));
 
-        // Create (idempotent on projectNumber — returns the existing project if it already exists).
+        // Create in the company the client acts for, or update the matching project.
         var created = await api.PostAsync("api/v4/integration/projects", new
         {
             companyId = cfg.CompanyId,
