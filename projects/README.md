@@ -22,7 +22,9 @@ Send `projectNumber`. Omit `companyId` to use the company the client acts for, o
 Creating a project with a managed descendant's ID returns `400`. To create there, act for that company.
 This also applies to a PUT that finds no existing project.
 
-The sample uses `projectNumber` to look up an existing project. A match updates the supplied fields.
+The sample looks up `projectNumber` in the company the client acts for, even when `companyId`
+names a descendant. A match updates the supplied fields. To target a descendant's existing
+project, send its `id` in the request body or act for that company.
 
 ## External project number
 
