@@ -1,6 +1,51 @@
 # 08 — Certificates
 
-`api/v4/integration/certificates` · scope `ditioapiv3`. Manage user certificates/qualifications (safety courses, builder cards, crane licenses) and attach scans of the card. Matched to a user by `employeeNumber` + `certificateType`. Set `$BASE_URL` / `$TOKEN` — see [`../authentication`](../authentication).
+`api/v4/integration/certificates` · scope `ditioapiv3`. List the certificate types you can use, manage user certificates/qualifications (safety courses, builder cards, crane licenses) and attach scans of the card. Matched to a user by `employeeNumber` + `certificateType`. Set `$BASE_URL` / `$TOKEN` — see [`../authentication`](../authentication).
+
+## List certificate types
+
+`GET api/v4/integration/certificates/types` — the `certificateType` values to send in the upsert and the attachments upload below. The list holds your company's types and those of the top company in its structure. Same scope as the other certificate routes, `ditioapiv3`.
+
+```bash
+curl "$BASE_URL/api/v4/integration/certificates/types" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+**Response** (`200`): an array sorted by `certificateType`, empty when there are no types. The values here are only examples; yours depend on your company's setup.
+
+```json
+[
+  {
+    "certificateType": "Byggekort",
+    "description": "Builder card",
+    "categoryName": "ID cards",
+    "mandatory": true,
+    "allowMultiple": false
+  },
+  {
+    "certificateType": "Kranførerbevis",
+    "description": "Crane licence",
+    "categoryName": null,
+    "mandatory": false,
+    "allowMultiple": false
+  }
+]
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `certificateType` | string | The value to send as `certificateType`. Matched ignoring case and spaces |
+| `description` | string | The type's name as shown in Ditio |
+| `categoryName` | string | The category the type belongs to, or `null` when it has none |
+| `mandatory` | boolean | Whether the type is marked as mandatory |
+| `allowMultiple` | boolean | The type's setting for whether an employee can hold several current certificates of it. Builder cards (`Byggekort`) can always be several, whatever this says. It does not change which certificate the upsert below updates |
+
+Check your values against this list before you create certificates. Today an unknown `certificateType` in the upsert creates a new type in the top company of the employee's structure; in the future it will be rejected (no date is set yet). For an employee outside your company's structure, the upsert matches your company's own types and those of the top company in that employee's structure. The list can then leave out types that are valid for them, and a listed type that belongs only to your top company is created as a new type.
+
+| Status | When |
+|--------|------|
+| `401` | The token is missing, expired or invalid, or the API client is unavailable |
+| `403` | An API client acting without a user sends an `x-company-id` header naming a company outside its reach |
 
 ## Create or update (array)
 
@@ -26,7 +71,7 @@ curl -X POST $BASE_URL/api/v4/integration/certificates \
   ]'
 ```
 
-Required per item: `employeeNumber`, `certificateType`, `issuedDateTime`, `validUntilDateTime`. Optional: `certificateNumber`, `notes`. The `employeeNumber` must match an existing user. `validUntilDateTime` can equal `issuedDateTime` or be later.
+Required per item: `employeeNumber`, `certificateType`, `issuedDateTime`, `validUntilDateTime`. Optional: `certificateNumber`, `notes`. The `employeeNumber` must match an existing user; `certificateType` should be one from [List certificate types](#list-certificate-types). `validUntilDateTime` can equal `issuedDateTime` or be later.
 
 The API checks the whole batch before saving any certificates. If an employee number is blank or unknown, either date is missing, or an expiry precedes the issue time, the API returns `400` with an error for each invalid entry and saves nothing. Correct the listed entries and resend the whole array.
 
