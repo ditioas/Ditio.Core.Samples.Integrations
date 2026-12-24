@@ -2,6 +2,8 @@
 
 `api/v4/integration/tasks` · scope `ditioapiv3`. A work order belongs to a project — create/find the project first ([`../projects`](../projects)). Set `$BASE_URL` / `$TOKEN` — see [`../authentication`](../authentication).
 
+> **Read-only access groups (403):** when the token resolves to a user (a user token, or a client using `UserToEmulate` / `x-session-userid`) whose access group marks the **projects** module read-only, write requests (POST/PUT/PATCH/DELETE) on this API are refused with **403 Forbidden**. Tokens that do not resolve to a company user (plain client-credential tokens) are not affected. Request and response shapes are unchanged.
+
 ## Create
 
 ```bash
