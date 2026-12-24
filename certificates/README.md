@@ -40,7 +40,7 @@ curl "$BASE_URL/api/v4/integration/certificates/types" \
 | `mandatory` | boolean | Whether the type is marked as mandatory |
 | `allowMultiple` | boolean | The type's setting for whether an employee can hold several current certificates of it. Builder cards (`Byggekort`) can always be several, whatever this says. It does not change which certificate the upsert below updates |
 
-Check your values against this list before you create certificates. Today an unknown `certificateType` in the upsert creates a new type in the top company of the employee's structure; in the future it will be rejected (no date is set yet). For an employee outside your company's structure, the upsert matches types in that employee's structure instead, so the list can leave out types that are valid for them.
+Check your values against this list before you create certificates. Today an unknown `certificateType` in the upsert creates a new type in the top company of the employee's structure; in the future it will be rejected (no date is set yet). For an employee outside your company's structure, the upsert matches your company's own types and those of the top company in that employee's structure. The list can then leave out types that are valid for them, and a listed type that belongs only to your top company is created as a new type.
 
 | Status | When |
 |--------|------|

@@ -15,14 +15,20 @@ public static class CertificatesExample
         // The certificate types of your company and of the top company in its structure. Send a certificateType value
         // from this list in the upsert and attachments calls below (matched ignoring case and spaces).
         var types = await api.GetAsync("api/v4/integration/certificates/types");
+        var listed = new HashSet<string>();
         foreach (var type in types ?? Enumerable.Empty<dynamic>())
-            Console.WriteLine($"  {type.certificateType}: mandatory={type.mandatory}, allowMultiple={type.allowMultiple}");
-
-        // employeeNumber must already exist in Ditio (see the users / employees examples).
-        // "Byggekort" and "Kranførerbevis" are examples: use types from the list above.
-        await api.PostAsync("api/v4/integration/certificates", new object[]
         {
-            new
+            Console.WriteLine($"  {type.certificateType}: mandatory={type.mandatory}, allowMultiple={type.allowMultiple}");
+            listed.Add(Normalize((string)type.certificateType));
+        }
+
+        // An unknown certificateType creates a new type in the top company, so check the values against the list first.
+        // "Byggekort" and "Kranførerbevis" are examples: use types from the list above.
+        // employeeNumber must already exist in Ditio (see the users / employees examples).
+        var certificates = new List<object>();
+        foreach (var (type, certificate) in new (string, object)[]
+        {
+            ("Byggekort", new
             {
                 employeeNumber = "SAMPLE-1042",
                 certificateType = "Byggekort",
@@ -30,16 +36,31 @@ public static class CertificatesExample
                 issuedDateTime = "2025-01-15T00:00:00Z",
                 validUntilDateTime = "2027-01-15T00:00:00Z",
                 notes = "Issued by Byggenæringens Landsforening",
-            },
-            new
+            }),
+            ("Kranførerbevis", new
             {
                 employeeNumber = "SAMPLE-1042",
                 certificateType = "Kranførerbevis",
                 certificateNumber = "KF-2025-67890",
                 issuedDateTime = "2024-06-01T00:00:00Z",
                 validUntilDateTime = "2026-06-01T00:00:00Z",
-            },
-        });
+            }),
+        })
+        {
+            if (listed.Contains(Normalize(type)))
+                certificates.Add(certificate);
+            else
+                Console.WriteLine($"Skipping '{type}': not in the certificate types list.");
+        }
+
+        if (certificates.Count > 0)
+            await api.PostAsync("api/v4/integration/certificates", certificates.ToArray());
+
+        if (!listed.Contains(Normalize("Byggekort")))
+        {
+            Console.WriteLine("Byggekort is not in the list, so the attachment step is skipped.");
+            return;
+        }
 
         // Re-posting the same employeeNumber + certificateType updates the existing certificate.
         // certificateNumber is stored on the certificate; on an update, leaving it out keeps the stored number.
@@ -78,4 +99,7 @@ public static class CertificatesExample
         string? fileReferenceId = files != null && files.Count > 0 ? files[0]?.fileReference?.id : null;
         Console.WriteLine($"Attached to certificate {certificateId}; file reference id: {fileReferenceId}");
     }
+
+    // Types match ignoring case and spaces.
+    private static string Normalize(string value) => value.Replace(" ", "").ToUpperInvariant();
 }
