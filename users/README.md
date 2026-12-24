@@ -32,8 +32,9 @@ For callers without SysOp access:
 - An unfiltered list includes the main company and its subsidiaries for a caller
   acting as the structure's main company; other callers get only their own company.
 - DELETE targets the identity's profiles in the caller's own company and its
-  project companies, never a subsidiary's or the parent's. Called as a project
-  company, it also covers the company the project company belongs to. It receives
+  project companies, never a subsidiary's, and a subsidiary's call never targets
+  the parent's. Called as a project company, it targets the company the project
+  company belongs to and all of that company's project companies. It receives
   `403` before deletion if any targeted profile is outside the caller's reach; it
   does not skip those profiles and partially delete only the permitted ones.
 
@@ -97,13 +98,14 @@ PUT and DELETE use the **identityId**, which must be URL-encoded (`auth0|abc` â†
 ## Delete
 
 ```bash
-# Ask first: returns { "isDeletable": false, "validationErrors": ["..."] } when something stops the delete
+# Ask first: 200 with { "isDeletable": false, "validationErrors": ["..."] } when something stops the delete,
+# and 403 or 404 where DELETE would answer that
 curl "$BASE_URL/api/v4/integration/users/is-identity-deletable/{urlEncodedIdentityId}" -H "Authorization: Bearer $TOKEN"
 
 curl -X DELETE "$BASE_URL/api/v4/integration/users/{urlEncodedIdentityId}" -H "Authorization: Bearer $TOKEN"
 ```
 
-A person with registered hours, items or alerts in your company cannot be deleted, also when the hours are on another company's project. DELETE then returns `400` and removes nothing. Disable the person instead.
+A person with registered hours, items, alerts or mass transport trips in your company or its project companies cannot be deleted, also when the hours are on another company's project. DELETE then returns `400` and removes nothing. Disable the person's profiles instead; that takes the `companyProfileId` of each.
 
 Deletion returns `204 No Content` on success and `404 Not Found` when no matching profile remains. If a loaded profile or employment disappears before the SQL save, deletion returns `409 Conflict`. Reload the user's profiles before deciding whether another delete is needed; do not blindly retry.
 
