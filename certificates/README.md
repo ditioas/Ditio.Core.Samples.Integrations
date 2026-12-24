@@ -26,7 +26,11 @@ curl -X POST $BASE_URL/api/v4/integration/certificates \
   ]'
 ```
 
-Required per item: `employeeNumber`, `certificateType`, `issuedDateTime`, `validUntilDateTime`. Optional: `certificateNumber`, `notes`. The `employeeNumber` must match an existing user; `issuedDateTime` must be before `validUntilDateTime`. Re-posting the same `employeeNumber` + `certificateType` **updates** the existing certificate. An employee can hold several current certificates of one type, for example builder cards or types that allow multiple. The update then goes to the one with the `certificateNumber` you send; when none has that number, or you send none, it goes to the one valid longest (latest `validUntilDateTime`), then the newest. `certificateNumber` is stored on the certificate; on an update, leaving it out keeps the stored number.
+Required per item: `employeeNumber`, `certificateType`, `issuedDateTime`, `validUntilDateTime`. Optional: `certificateNumber`, `notes`. The `employeeNumber` must match an existing user. `validUntilDateTime` can equal `issuedDateTime` or be later.
+
+The API checks the whole batch before saving any certificates. If an employee number is blank or unknown, either date is missing, or an expiry precedes the issue time, the API returns `400` with an error for each invalid entry and saves nothing. Correct the listed entries and resend the whole array.
+
+Re-posting the same `employeeNumber` + `certificateType` **updates** the existing certificate. An employee can hold several current certificates of one type, for example builder cards or types that allow multiple. The update then goes to the one with the `certificateNumber` you send; when none has that number, or you send none, it goes to the one valid longest (latest `validUntilDateTime`), then the newest. `certificateNumber` is stored on the certificate; on an update, leaving it out keeps the stored number.
 
 ## Upload attachments to a certificate
 
