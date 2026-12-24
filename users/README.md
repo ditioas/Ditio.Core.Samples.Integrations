@@ -105,7 +105,7 @@ curl "$BASE_URL/api/v4/integration/users/is-identity-deletable/{urlEncodedIdenti
 curl -X DELETE "$BASE_URL/api/v4/integration/users/{urlEncodedIdentityId}" -H "Authorization: Bearer $TOKEN"
 ```
 
-A person with registered hours, items, alerts or mass transport trips in your company or its project companies cannot be deleted, also when the hours are on another company's project. DELETE then returns `400` and removes nothing. Disable the person's profiles instead; that takes the `companyProfileId` of each.
+A person with registered hours, items, alerts or mass transport trips in a company the DELETE covers (see [Authorization](#authorization)) cannot be deleted, also when the hours are on another company's project. DELETE then returns `400` and removes nothing. Disable the person instead.
 
 Deletion returns `204 No Content` on success and `404 Not Found` when no matching profile remains. If a loaded profile or employment disappears before the SQL save, deletion returns `409 Conflict`. Reload the user's profiles before deciding whether another delete is needed; do not blindly retry.
 
